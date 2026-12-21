@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UGC NET Commerce Prep (Code 08)</title>
 <meta name="claude:search" content="Exam-prep website for UGC NET Commerce (subject code 08). Read revision notes and YouTube video links for every Paper 1 and Paper 2 unit, practise topic-wise MCQs with instant explanations, take timed mock tests with an OMR-style question palette, and track unit-wise progress. Similar to an online mock-test portal or quiz app.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Inter:wght@500;600;700&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
 :root{--bg:#f6f7f4;--card:#fff;--ink:#17212b;--mute:#5d6b78;--line:#e1e5e0;--acc:#0f766e;--acc2:#0b5a54;--gold:#c2410c;--goldbg:#fff1e6;--ok:#15803d;--okbg:#e7f6ec;--bad:#b91c1c;--badbg:#fdecec;--mark:#6d28d9;--markbg:#f0e9fd;--soft:#e8f3f1}
 @media (prefers-color-scheme:dark){:root{--bg:#10161b;--card:#18222a;--ink:#e8edf0;--mute:#98a7b3;--line:#2a3944;--acc:#2dd4bf;--acc2:#5eead4;--gold:#fb923c;--goldbg:#2b2118;--ok:#4ade80;--okbg:#14301f;--bad:#f87171;--badbg:#341a1a;--mark:#c4b5fd;--markbg:#261d3d;--soft:#16302d}}
@@ -648,6 +650,61 @@ function submitMock(){
   store.mocks.push({d:Date.now(),kind:M.kind,score:c*2,max:n*2,c,n,att});if(store.mocks.length>40)store.mocks.shift();save();
   M.done=true;M.filter='all';draw();scrollTo(0,0);
 }
+/* ---------- Downloadable certificate (canvas) ---------- */
+const NAVY='#10224a',GOLD='#b8923a',SLATE='#5b6b86',CREAM='#fcf8f0';
+function spaced(c,t,x,y,sp,align){const w=[...t].reduce((a,ch)=>a+c.measureText(ch).width+sp,-sp);let cx=align==='center'?x-w/2:x;const old=c.textAlign;c.textAlign='left';for(const ch of t){c.fillText(ch,cx,y);cx+=c.measureText(ch).width+sp}c.textAlign=old}
+function corner(c,x,y,sx,sy){c.save();c.translate(x,y);c.scale(sx,sy);c.strokeStyle=GOLD;c.lineWidth=2;[30,48].forEach(r=>{c.beginPath();c.arc(0,0,r,0,Math.PI/2);c.stroke()});c.fillStyle=GOLD;c.fillRect(2,2,9,9);c.lineWidth=1.5;c.beginPath();c.moveTo(66,0);c.lineTo(78,0);c.moveTo(0,66);c.lineTo(0,78);c.stroke();c.restore()}
+function drawCert(cv,d){
+  const K=2,W=1308,H=924;cv.width=W*K;cv.height=H*K;const c=cv.getContext('2d');c.scale(K,K);
+  const SER='"Playfair Display",Georgia,"Times New Roman",serif',SAN='Inter,Arial,sans-serif';
+  c.fillStyle=CREAM;c.fillRect(0,0,W,H);
+  /* faint contour lines */
+  c.strokeStyle='rgba(184,146,58,.10)';c.lineWidth=1;for(let k=0;k<26;k++){c.beginPath();for(let x=0;x<=W;x+=12){const y=120+k*28+Math.sin(x/90+k*.7)*14+Math.sin(x/37+k)*4;x?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}
+  /* borders */
+  c.strokeStyle=NAVY;c.lineWidth=12;c.strokeRect(24,24,W-48,H-48);
+  c.strokeStyle=GOLD;c.lineWidth=3;c.strokeRect(41,41,W-82,H-82);
+  c.strokeStyle=NAVY;c.lineWidth=1.5;c.strokeRect(56,56,W-112,H-112);
+  corner(c,66,66,1,1);corner(c,W-66,66,-1,1);corner(c,66,H-66,1,-1);corner(c,W-66,H-66,-1,-1);
+  c.textAlign='center';c.textBaseline='alphabetic';
+  /* crest */
+  c.save();c.translate(654,130);c.beginPath();c.moveTo(-36,-42);c.quadraticCurveTo(0,-54,36,-42);c.lineTo(36,10);c.quadraticCurveTo(30,34,0,46);c.quadraticCurveTo(-30,34,-36,10);c.closePath();c.fillStyle=NAVY;c.fill();c.strokeStyle=GOLD;c.lineWidth=3;c.stroke();
+  c.beginPath();c.arc(0,-8,17,0,7);c.strokeStyle=GOLD;c.lineWidth=2;c.stroke();c.fillStyle='#e8c46a';c.font='700 22px '+SER;c.fillText('₹',0,0);
+  c.fillRect(-18,20,36,2);c.fillRect(-18,27,36,2);c.restore();
+  /* headings */
+  c.fillStyle=GOLD;c.font='700 16px '+SAN;spaced(c,'UGC NET  ·  COMMERCE PREPARATION PROGRAMME',654,201,4.2,'center');
+  c.fillStyle=NAVY;c.font='700 70px '+SER;c.fillText('Certificate of Practice',654,272);
+  c.fillStyle=GOLD;c.font='700 23px '+SER;spaced(c,'MOCK EXAMINATION ATTAINMENT',654,307,5,'center');
+  c.strokeStyle=GOLD;c.lineWidth=2;c.beginPath();c.moveTo(474,331);c.lineTo(638,331);c.moveTo(670,331);c.lineTo(834,331);c.stroke();c.save();c.translate(654,331);c.rotate(Math.PI/4);c.fillStyle=GOLD;c.fillRect(-5,-5,10,10);c.restore();
+  c.fillStyle=SLATE;c.font='italic 400 21px '+SER;c.fillText('This is to certify that',654,374);
+  /* name */
+  let fs=64;const nm=d.name;c.fillStyle=NAVY;do{c.font='700 '+fs+'px '+SER;fs-=2}while(c.measureText(nm).width>820&&fs>26);c.fillText(nm,654,430);
+  c.strokeStyle=GOLD;c.lineWidth=1.5;c.beginPath();c.moveTo(316,464);c.lineTo(992,464);c.stroke();
+  c.fillStyle=SLATE;c.font='400 22px '+SER;c.fillText('has sat the practice examination',654,502);
+  c.fillStyle=NAVY;c.font='700 24px '+SER;c.fillText(d.exam,654,537);
+  /* stat boxes */
+  [[190,d.score,'SCORE'],[517,d.pct,'PERCENTAGE'],[845,d.rwb,'RIGHT / WRONG / BLANK']].forEach(([x,v,l])=>{
+    c.fillStyle='#f5ecda';c.fillRect(x,567,272,80);c.strokeStyle=GOLD;c.lineWidth=2;c.strokeRect(x,567,272,80);c.lineWidth=1;c.strokeRect(x+5,572,262,70);
+    c.fillStyle=NAVY;c.font='700 38px '+SER;c.fillText(v,x+136,613);c.fillStyle=SLATE;c.font='600 13px '+SAN;spaced(c,l,x+136,635,2.4,'center')});
+  c.fillStyle=GOLD;c.font='italic 600 22px '+SER;c.fillText('Performance band in this practice test: '+d.band,654,686);
+  /* seal */
+  c.save();c.translate(654,760);c.beginPath();for(let i=0;i<48;i++){const a=i*Math.PI/24,r=i%2?52:58;c.lineTo(Math.cos(a)*r,Math.sin(a)*r)}c.closePath();c.fillStyle=NAVY;c.fill();
+  c.beginPath();c.arc(0,0,42,0,7);c.strokeStyle='#fff';c.lineWidth=1.5;c.stroke();c.beginPath();c.arc(0,0,36,0,7);c.stroke();
+  c.fillStyle='#fff';c.font='700 24px '+SER;c.fillText('₹',0,0);c.font='700 9px '+SAN;spaced(c,'PRACTICE',0,20,1.6,'center');
+  c.font='700 8px '+SAN;const ring='UGC NET COMMERCE PREP';const n=ring.length,span=Math.PI*1.25,st=-Math.PI/2-span/2;for(let i=0;i<n;i++){const a=st+span*i/(n-1);c.save();c.rotate(a+Math.PI/2);c.translate(0,-30);c.fillText(ring[i],0,0);c.restore()}
+  c.restore();
+  /* date / no */
+  const foot=(x0,val,lab)=>{c.fillStyle=NAVY;c.font='700 21px '+SER;c.fillText(val,x0+125,788);c.strokeStyle=NAVY;c.lineWidth=1.5;c.beginPath();c.moveTo(x0,797);c.lineTo(x0+250,797);c.stroke();c.fillStyle=SLATE;c.font='600 12.5px '+SAN;spaced(c,lab,x0+125,817,2.6,'center')};
+  foot(164,d.date,'DATE OF ATTEMPT');foot(894,d.no,'PRACTICE CERTIFICATE NO.');
+  c.fillStyle='#9b2c2c';c.font='500 13.5px '+SAN;c.fillText('Practice certificate generated automatically by this study website. It is not issued by the NTA, UGC or any university,',654,845);c.fillText('and is not valid as a UGC NET qualification or eligibility certificate.',654,863);
+}
+async function certFonts(){try{await Promise.all(['700 40px "Playfair Display"','400 20px "Playfair Display"','italic 400 20px "Playfair Display"','italic 600 20px "Playfair Display"','600 14px Inter','700 14px Inter','500 14px Inter'].map(f=>document.fonts.load(f)))}catch(e){}}
+function certInfo(){const r=M.res,t=M.when;return{name:M.name,exam:'FULL-LENGTH MOCK  ·  Paper 1 General + Paper 2 Commerce (Code 08)',score:r.score+' / '+r.max,pct:pct(r.c,r.n)+'%',rwb:r.c+' / '+(r.att-r.c)+' / '+(r.n-r.att),band:band(pct(r.c,r.n)),date:t.toLocaleDateString('en-GB')+'  ·  '+t.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),no:M.cert}}
+async function mountCert(){
+  const cv=$('#certc');if(!cv)return;await certFonts();drawCert(cv,certInfo());
+  const msg=$('#dlm'),slug='UGC-NET-Practice-Certificate-'+M.cert;
+  $('#dlpng').onclick=()=>{try{cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=slug+'.png';document.body.appendChild(a);a.click();a.remove();msg.textContent='Download started. If nothing downloads, open the site in a normal browser tab.'},'image/png')}catch(e){msg.textContent='Download is blocked here; open the site in a normal browser tab.'}};
+  $('#dlpdf').onclick=()=>{try{const J=window.jspdf;if(!J)throw 0;const p=new J.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});p.addImage(cv.toDataURL('image/jpeg',.95),'JPEG',0,0,297,210);p.save(slug+'.pdf');msg.textContent='Download started. If nothing downloads, open the site in a normal browser tab.'}catch(e){msg.textContent='PDF export is unavailable here; use Download PNG or open the site in a normal browser tab.'}};
+}
 function band(p){return p>=75?'Outstanding':p>=60?'Very good':p>=45?'Good, keep improving':'Needs more practice'}
 function docsHTML(r){
   const full=M.kind==='full'&&r.pp[1].n&&r.pp[2].n;
@@ -657,11 +714,8 @@ function docsHTML(r){
   const uRows=Object.entries(r.byU).sort((a,b)=>UNITS.findIndex(u=>u.id===a[0])-UNITS.findIndex(u=>u.id===b[0])).map(([id,v])=>`<tr><td>${esc(UM[id].n)}</td><td>${v.t}</td><td>${v.a}</td><td>${v.c}</td><td>${v.a-v.c}</td><td>${v.c*2}/${v.t*2}</td><td>${pct(v.c,v.t)}%</td></tr>`).join('');
   const head='<tr><th style="text-align:left">Section</th><th>Qs</th><th>Attempted</th><th>Correct</th><th>Wrong</th><th>Marks</th><th>%</th></tr>';
   return`<h2 class="sec-h">Certificate</h2>
-  <div class="doc cert"><div class="t1">UGC NET COMMERCE (CODE 08) · PRACTICE MOCK</div><h2>Certificate of Completion</h2><p>This is to certify that</p><div class="nm">${nm}</div>
-  <p>has completed the full-length mock test covering <b>Paper 1 (General)</b> and <b>Paper 2 (Commerce)</b> on ${d} and scored</p>
-  <p style="font-size:26px;font-weight:700;color:#7a5a12;margin:10px auto">${r.score} / ${r.max} marks (${pct(r.c,r.n)}%)</p><p>Performance: <b>${band(pct(r.c,r.n))}</b></p>
-  <div class="sg"><div>${d}<br>Date</div><div>${M.cert}<br>Certificate No.</div><div>UGC NET Commerce Prep<br>Issued by</div></div>
-  <div class="fine">Practice certificate generated by this website. It is not an official NTA or UGC document.</div></div>
+  <div class="card" style="padding:10px"><canvas id="certc" style="width:100%;height:auto;display:block;border-radius:6px"></canvas></div>
+  <div class="actions"><button class="btn" id="dlpdf">Download PDF</button><button class="btn alt" id="dlpng">Download PNG</button><span class="mute" id="dlm" style="align-self:center;font-size:13px"></span></div>
   <h2 class="sec-h">Marklist</h2>
   <div class="doc ml"><h2>Statement of Marks</h2><div class="sub">UGC NET Commerce · Full-length practice mock · Not an official NTA scorecard</div>
   <div class="meta"><div><b>Candidate:</b> ${nm}</div><div><b>Date:</b> ${d}</div><div><b>Roll / Ref. No.:</b> ${M.cert}</div><div><b>Duration:</b> 3 hours (used ${fmt(r.used)})</div><div><b>Marking:</b> 2 marks per question, no negative marking</div><div><b>Total questions:</b> ${r.n}</div></div>
@@ -669,7 +723,7 @@ function docsHTML(r){
   <div style="font-weight:700;margin:16px 0 6px">Unit-wise marks</div><table>${head.replace('Section','Unit')}${uRows}</table>
   <div class="res">Overall performance: <b>${band(pct(r.c,r.n))}</b></div></div>
   <div class="actions"><button class="btn alt" id="cpy">Copy marklist as text</button><span class="mute" id="cpm" style="align-self:center;font-size:13px"></span></div>
-  <div class="note" style="margin-top:10px">To keep a copy, take a screenshot of the certificate and marklist, or use Copy. Downloads and printing are not available inside this viewer.</div>`;
+  <div class="note" style="margin-top:10px">Download the certificate as PDF or PNG above (downloads work on the GitHub Pages site or any normal browser tab). For the marklist, take a screenshot or use Copy.</div>`;
 }
 function marklistText(){
   const r=M.res,P=r.pp,d=M.when.toLocaleDateString();
@@ -692,6 +746,7 @@ function mResult(){
   ${x.o.map((o,k)=>`<div class="ln ${k===x.ok?'r':k===a?'w':''}">${L[k]}. ${esc(o.t)}${k===x.ok?' ✓':k===a?' ✗ (your answer)':''}</div>`).join('')}
   <div class="exp" style="margin-top:8px">${esc(x.e)}</div></div>`).join('')||'<p class="mute">Nothing to show here.</p>'}`;
   $('#ag').onclick=()=>{M=null;draw()};
+  mountCert();
   const cp=$('#cpy');if(cp)cp.onclick=()=>{const t=marklistText();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{$('#cpm').textContent='Copied.'}).catch(()=>{$('#cpm').textContent='Copy was blocked; please screenshot instead.'})};
   document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{M.filter=b.dataset.f;mResult()});
 }
