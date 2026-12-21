@@ -9,4 +9,4 @@ Single-page exam-prep site for UGC NET Commerce: revision notes, YouTube resourc
 
 ## Previous year papers
 
-The **Past Papers** tab holds 21 real UGC NET Commerce (Code 08) Paper 2 papers with official answer keys (Jan 2017 to Jun 2026). Each opens in the timed NTA-style window; full papers give a certificate and marklist. Dropped questions are credited to all candidates.
+The **Past Papers** tab holds 22 real UGC NET Commerce (Code 08) Paper 2 papers with official answer keys (Jan 2017 to Jun 2026). Each opens in the timed NTA-style window; full papers give a certificate and marklist. Dropped questions are credited to all candidates.
